@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="28dp"
+    android:background="#0B1220">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="THARA FM"
+        android:textColor="#F8FAFC"
+        android:textSize="32sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.12"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Your radio, wherever you go"
+        android:textColor="#94A3B8"
+        android:textSize="15sp"
+        android:layout_marginBottom="44dp" />
+
+    <TextView
+        android:id="@+id/stationIcon"
+        android:layout_width="150dp"
+        android:layout_height="150dp"
+        android:gravity="center"
+        android:text="♫"
+        android:textColor="#FFFFFF"
+        android:textSize="76sp"
+        android:background="@drawable/radio_disc"
+        android:layout_marginBottom="30dp" />
+
+    <TextView
+        android:id="@+id/stationName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Zeno FM Radio"
+        android:textColor="#F8FAFC"
+        android:textSize="23sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/statusText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Ready to play"
+        android:textColor="#38BDF8"
+        android:textSize="14sp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="34dp" />
+
+    <androidx.media3.ui.PlayerView
+        android:id="@+id/playerView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#172554"
+        android:use_controller="true"
+        android:show_buffering="when_playing"
+        android:layout_marginBottom="24dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Playback continues in the background"
+        android:textColor="#64748B"
+        android:textSize="12sp" />
+</LinearLayout>
