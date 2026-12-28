@@ -171,7 +171,7 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        listOf("Discover", "Favorites", "Recent", "History").forEach { tab ->
+        listOf("Discover", "Favorites", "Recent", "Settings").forEach { tab ->
             val b = TextView(this).apply {
                 this.text = tab
                 textSize = 11f
@@ -243,11 +243,15 @@ class MainActivity : AppCompatActivity() {
     private fun renderCurrentTab() {
         if (!::content.isInitialized) return
         content.removeAllViews()
+        searchInput.visibility = if (currentTab == "Settings") View.GONE else View.VISIBLE
+        if (currentTab == "Settings") {
+            renderSettings()
+            return
+        }
         val query = searchInput.text?.toString()?.trim().orEmpty()
         val source = when (currentTab) {
             "Favorites" -> readList("favorites")
             "Recent" -> readList("recent")
-            "History" -> readList("history")
             else -> allStations
         }
         val filtered = source.filter {
@@ -257,13 +261,13 @@ class MainActivity : AppCompatActivity() {
             "Discover" -> "Discover Indian radio"
             "Favorites" -> "Your favorites"
             "Recent" -> "Recently played"
-            else -> "Listening history"
+            else -> "Settings"
         }, 22, text, true))
         content.addView(label(when (currentTab) {
             "Discover" -> "Find your next favourite station."
             "Favorites" -> "Stations you saved with the heart."
             "Recent" -> "Pick up where you left off."
-            else -> "Your listening activity on this device."
+            else -> "Manage your radio stream."
         }, 12, muted))
         if (currentTab == "Discover") {
             val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -287,7 +291,6 @@ class MainActivity : AppCompatActivity() {
         filtered.take(100).forEach { addStationRow(it) }
         if (currentTab == "Discover") {
             content.addView(makeButton("Refresh station directory", panel2) { loadIndianStations() })
-            content.addView(makeButton("Add station by URL (advanced)", panel2) { showManualUrlDialog() })
         }
     }
 
@@ -330,7 +333,6 @@ class MainActivity : AppCompatActivity() {
         miniTitle.text = station.name
         statusText.text = "Connecting…"
         addToList("recent", station, 12)
-        addToList("history", station, 100)
         renderCurrentTab()
         updateMiniPlayer()
         Thread {
@@ -391,21 +393,50 @@ class MainActivity : AppCompatActivity() {
         getSharedPreferences("thara_fm_v2", MODE_PRIVATE).edit().putString(key, a.toString()).apply()
     }
 
-    private fun showManualUrlDialog() {
-        val input = EditText(this).apply { hint = "https://your-radio-stream…" }
-        AlertDialog.Builder(this).setTitle("Add station by URL")
-            .setMessage("For stations that aren't listed in the directory.")
-            .setView(input)
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Play") { _, _ ->
-                val url = input.text.toString().trim()
-                if (!url.startsWith("http://", true) && !url.startsWith("https://", true)) {
-                    Toast.makeText(this, "Enter a valid HTTP or HTTPS URL", Toast.LENGTH_SHORT).show()
-                } else {
-                    val station = RadioStation(url, android.net.Uri.parse(url).host ?: "Custom station", url)
-                    playStation(station)
-                }
-            }.show()
+    private fun renderSettings() {
+        content.addView(label("Settings", 22, text, true))
+        content.addView(label("Add a radio station using its direct stream URL.", 12, muted))
+        val card = column().apply {
+            setPadding(dp(14), dp(16), dp(14), dp(16))
+            background = rounded(panel, 16)
+        }
+        card.addView(label("CUSTOM RADIO URL", 10, accent, true))
+        val stationName = EditText(this).apply {
+            hint = "Station name (optional)"
+            setHintTextColor(muted)
+            setTextColor(this@MainActivity.text)
+            textSize = 14f
+            setSingleLine(true)
+            setPadding(dp(12), 0, dp(12), 0)
+            background = rounded(panel2, 12)
+        }
+        card.addView(stationName, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(12) })
+        val streamUrl = EditText(this).apply {
+            hint = "https://example.com/radio.mp3"
+            setHintTextColor(muted)
+            setTextColor(this@MainActivity.text)
+            textSize = 14f
+            setSingleLine(true)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
+            setPadding(dp(12), 0, dp(12), 0)
+            background = rounded(panel2, 12)
+        }
+        card.addView(streamUrl, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(10) })
+        val playButton = makeButton("Play custom station", accent) {
+            val url = streamUrl.text.toString().trim()
+            val parsed = android.net.Uri.parse(url)
+            if ((!url.startsWith("http://", true) && !url.startsWith("https://", true)) || parsed.host.isNullOrBlank()) {
+                streamUrl.error = "Enter a valid HTTP or HTTPS stream URL"
+            } else {
+                val name = stationName.text.toString().trim().ifBlank { parsed.host ?: "Custom station" }
+                playStation(RadioStation(url, name, url))
+            }
+        }
+        card.addView(playButton, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(14) })
+        content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18) })
+        content.addView(label("Tip: use a direct MP3/AAC stream URL or a supported radio playlist URL. Some station webpages are not playable stream links.", 11, muted).apply {
+            setPadding(dp(2), dp(12), dp(2), 0)
+        })
     }
 
     private fun showSleepTimer() {
