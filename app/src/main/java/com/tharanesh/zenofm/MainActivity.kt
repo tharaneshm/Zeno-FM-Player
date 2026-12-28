@@ -459,7 +459,7 @@ class MainActivity : AppCompatActivity() {
     private fun makeButton(value: String, color: Int, action: () -> Unit) =
         Button(this).apply {
             text = value; textSize = 12f; isAllCaps = false
-            setTextColor(if (color == accent) Color.rgb(5, 20, 35) else text)
+            setTextColor(if (color == accent) Color.rgb(5, 20, 35) else this@MainActivity.text)
             background = rounded(color, 12)
             setPadding(dp(10), 0, dp(10), 0)
             minHeight = dp(38); minimumHeight = dp(38)
