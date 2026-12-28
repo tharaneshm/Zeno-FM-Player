@@ -159,6 +159,8 @@ class MainActivity : AppCompatActivity() {
         miniTitle = label("Choose a station to start", 13, text, true)
         statusText = label("India radio directory", 10, muted)
         info.addView(miniTitle); info.addView(statusText)
+        timerText = label("", 9, muted)
+        info.addView(timerText)
         mini.addView(info, LinearLayout.LayoutParams(0, -2, 1f))
         miniPlay = makeButton("▶", accent) { togglePlayback() }
         mini.addView(miniPlay)
