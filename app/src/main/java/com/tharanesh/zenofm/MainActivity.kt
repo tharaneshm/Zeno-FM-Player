@@ -128,9 +128,9 @@ class MainActivity : AppCompatActivity() {
         searchInput = EditText(this).apply {
             hint = "Search stations, languages, genres…"
             setHintTextColor(muted)
-            setTextColor(text)
+            setTextColor(this@MainActivity.text)
             textSize = 14f
-            singleLine = true
+            setSingleLine(true)
             setPadding(dp(15), 0, dp(15), 0)
             background = rounded(panel, 16)
         }
