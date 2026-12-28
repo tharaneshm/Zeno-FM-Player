@@ -329,17 +329,38 @@ class MainActivity : AppCompatActivity() {
         currentStation = station
         miniTitle.text = station.name
         statusText.text = "Connecting…"
-        val item = MediaItem.Builder()
-            .setUri(station.streamUrl)
-            .setMediaMetadata(MediaMetadata.Builder().setTitle(station.name).setArtist("Thara FM • India").build())
-            .build()
-        player.setMediaItem(item)
-        player.prepare()
-        player.play()
         addToList("recent", station, 12)
         addToList("history", station, 100)
         renderCurrentTab()
         updateMiniPlayer()
+        Thread {
+            try {
+                val rawUrl = station.streamUrl.trim()
+                val playableUrl = if (rawUrl.substringBefore('?').endsWith(".m3u", true) &&
+                    !rawUrl.substringBefore('?').endsWith(".m3u8", true)) {
+                    val request = Request.Builder().url(rawUrl).header("Icy-MetaData", "1").build()
+                    httpClient.newCall(request).execute().use { response ->
+                        if (!response.isSuccessful) throw IllegalStateException("Playlist HTTP ${response.code}")
+                        response.body?.string().orEmpty().lineSequence().map { it.trim() }
+                            .firstOrNull { it.startsWith("http://", true) || it.startsWith("https://", true) }
+                            ?: throw IllegalStateException("No stream URL found in playlist")
+                    }
+                } else rawUrl
+                runOnUiThread {
+                    val item = MediaItem.Builder()
+                        .setUri(playableUrl)
+                        .setMediaMetadata(MediaMetadata.Builder().setTitle(station.name).setArtist("Thara FM • India").build())
+                        .build()
+                    player.setMediaItem(item)
+                    player.prepare()
+                    player.play()
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    statusText.text = "Couldn't start ${station.name}: ${e.message ?: "stream unavailable"}"
+                }
+            }
+        }.start()
     }
 
     private fun toggleFavorite(station: RadioStation) {
