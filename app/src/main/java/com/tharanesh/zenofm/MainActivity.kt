@@ -450,8 +450,6 @@ class MainActivity : AppCompatActivity() {
         else currentStation?.let { playStation(it) }
     }
 
-    private lateinit var timerText: TextView
-
     private fun column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     private fun label(value: String, size: Int, color: Int, bold: Boolean = false) =
         TextView(this).apply {
